@@ -9,11 +9,11 @@ const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit,
 
 const CursorHeart = () => {
     const bodyRef = useRef<HTMLDivElement>(null);
-    const faceRef = useRef<SVGSVGElement>(null);
+    const shineRef = useRef<SVGPathElement>(null);
 
     useEffect(() => {
         const body = bodyRef.current!;
-        const face = faceRef.current!;
+        const shine = shineRef.current!;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         let x = 0, y = 0, targetX = 0, targetY = 0;
@@ -26,9 +26,10 @@ const CursorHeart = () => {
             const dy = targetY - y;
             x += dx * ease;
             y += dy * ease;
-            body.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${clamp(dx * 0.08, 12)}deg)`;
-            // Wajah bergeser ke arah gerak. Saat diam, melirik ke kursor di kiri atasnya
-            face.style.transform = `translate(${clamp(dx * 0.03 - 1, 2)}px, ${clamp(dy * 0.03 - 0.5, 1.5)}px)`;
+            const tilt = clamp(dx * 0.08, 12);
+            body.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${tilt}deg)`;
+            // Kilaunya meluncur melawan kemiringan, seperti pantulan lampu di permukaan licin
+            shine.style.transform = `rotate(${tilt * -2.5}deg)`;
             // Berhenti begitu sampai, supaya tidak ada kerja saat kursor diam
             frame = Math.abs(dx) + Math.abs(dy) > 0.3 ? requestAnimationFrame(follow) : 0;
         };
@@ -37,18 +38,17 @@ const CursorHeart = () => {
             if (e.pointerType !== 'mouse') return;
             targetX = Math.min(e.clientX + GAP, window.innerWidth - SIZE);
             targetY = Math.min(e.clientY + GAP, window.innerHeight - SIZE);
-            if (!body.dataset.mood) {
+            if (!body.dataset.on) {
                 x = targetX;
                 y = targetY;
             }
-            const el = e.target instanceof Element ? e.target : null;
-            body.dataset.mood = el?.closest('.no-btn, .dodge') ? 'sad' : 'calm';
+            body.dataset.on = 'true';
             if (!frame) {
                 last = performance.now();
                 frame = requestAnimationFrame(follow);
             }
         };
-        const onLeave = () => { delete body.dataset.mood; };
+        const onLeave = () => { delete body.dataset.on; };
 
         const root = document.documentElement;
         window.addEventListener('pointermove', onMove, { passive: true });
@@ -62,11 +62,17 @@ const CursorHeart = () => {
 
     return (
         <div className="cursor-heart" ref={bodyRef} style={{ width: SIZE }} aria-hidden="true">
-            <Heart />
-            <svg ref={faceRef} viewBox="0 0 32 30" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round">
-                <path d="M11.5 10v1M20.5 10v1" strokeWidth="3" />
-                <path className="smile" d="M12.5 16q3.5 3 7 0" />
-                <path className="frown" d="M12.5 18q3.5-3 7 0" />
+            <Heart fill="url(#cursorHeart)" />
+            <svg viewBox="0 0 32 30" fill="#fff">
+                <radialGradient id="cursorHeart" cx="0.3" cy="0.16" r="1">
+                    <stop stopColor="#ffc4da" />
+                    <stop offset="0.28" stopColor="#ff6b9d" />
+                    <stop offset="0.62" stopColor="#f02468" />
+                    <stop offset="1" stopColor="#c20a4c" />
+                </radialGradient>
+                <path ref={shineRef} opacity="0.92" d="M3 9.4C2.9 5.7 5.4 3 8.5 3c2 0 3.7 0.9 4.9 2.5-2.5-0.7-4.8-0.3-6.5 1.2C5.4 8 4.7 9.7 4.5 11.7 3.6 11.1 3.1 10.3 3 9.4z" />
+                <ellipse cx="23.8" cy="4.3" rx="2.5" ry="1.05" transform="rotate(14 23.8 4.3)" opacity="0.6" />
+                <path fill="none" stroke="#ffc2d8" strokeWidth="1.1" strokeLinecap="round" opacity="0.75" d="M29.9 10.6c-0.9 5-5.2 7.9-9.1 11.4" />
             </svg>
         </div>
     );
