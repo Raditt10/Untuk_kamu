@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LOCALE, type Lang } from '../lang';
 import { usePage } from '../usePage';
+import { Blooms } from './Celebration';
+import { PETALS } from './Celebration.images';
+import { Bouquet, Garden, Meadow } from './Flowers';
 import Heart from './Heart';
 import LangSwitch from './LangSwitch';
 import { LANDING_TEXT } from './Landing.text';
@@ -120,7 +123,7 @@ const Landing = () => {
                 <section className="hero">
                     <div className="headline enter">
                         <h1>{t.hero[0]} <span>{t.hero[1]}</span></h1>
-                        <Heart /><Heart /><Heart /><Heart />
+                        {[0, 2, 0, 2].map((petal, i) => <img key={i} src={PETALS[petal]} alt="" />)}
                     </div>
                     <p className="lead enter">{t.lead}</p>
 
@@ -186,9 +189,10 @@ const Landing = () => {
 
                     <div className={`phones enter${typedName && !shownName ? ' loading' : ''}`} role="img" aria-label={t.phones}>
                         <div className="phone phone-side screen-envelope">
-                            <img src="/envelope.svg" alt="" width="170" />
+                            <div className="mail"><Bouquet /><img src="/envelope.svg" alt="" width="170" /></div>
                             <p><span className="named">{letter.special(doi)}</span></p>
                             <small><span className="named">{letter.clickHint(doi)}</span></small>
+                            <Garden />
                         </div>
 
                         <div className="phone">
@@ -219,14 +223,16 @@ const Landing = () => {
                             </div>
                             <p><span className="named">{t.couple(doi)}</span></p>
                             <small>{letter.anniversary}</small>
+                            <Garden />
                         </div>
                     </div>
+                    <Garden />
                     <Heart className="hero-heart" />
                 </section>
 
                 <section className="steps" id="cara-pakai">
                     <h2 className="enter">{t.stepsTitle[0]} <span>{t.stepsTitle[1]}</span></h2>
-                    <div className="tucked enter"><img src="/envelope.svg" alt="" width="250" /></div>
+                    <div className="tucked enter"><Bouquet /><img src="/envelope.svg" alt="" width="200" /></div>
                     <ol>
                         <li className="enter">
                             <h3>{t.steps[0][0]}</h3>
@@ -264,34 +270,38 @@ const Landing = () => {
                     <article className="panel">
                         <h3 className="enter">{t.sealed[0]} <em>{t.sealed[1]}</em></h3>
                         <p className="enter">{t.sealedText}</p>
-                        <svg className="open-envelope enter" viewBox="0 0 320 230" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="openPocket" x2="0" y2="1"><stop stopColor="#8a1742" /><stop offset="1" stopColor="#6a0e30" /></linearGradient>
-                                <linearGradient id="openLiner" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0.45" stopColor="#fff3ea" />
-                                    <stop offset="1" stopColor="#f3dccb" />
-                                </linearGradient>
-                            </defs>
-                            <g className="back">
-                                <path fill="#7d133a" d="M20 122C76 80 128 8 160 8s84 72 140 114z" />
-                                <path fill="url(#openLiner)" stroke="#d3a25c" strokeWidth="1.5" d="M33 122C86 80 132 16 160 16s74 64 127 106z" />
-                                <path fill="#4a0820" d="M20 120h280v110H20z" />
-                            </g>
-                            <g className="sheet">
-                                <rect x="52" y="44" width="216" height="190" rx="14" fill="#fff" />
-                                <text x="160" y="86" textAnchor="middle" fontSize="21" fontWeight="700" fill="#b3124a">{letter.greeting(doi.length > 12 ? `${doi.slice(0, 12)}…` : doi)}</text>
-                                <path d="M92 108h136M108 124h104" stroke="#ffd9e8" strokeWidth="7" strokeLinecap="round" />
-                            </g>
-                            <path fill="#2e0312" opacity=".16" d="M20 116 160 214 300 116v114H20z" />
-                            <path fill="url(#openPocket)" d="M20 122 160 220 300 122v108H20z" />
-                        </svg>
+                        <div className="open-envelope enter" aria-hidden="true">
+                            <Bouquet />
+                            <svg viewBox="0 0 320 230">
+                                <defs>
+                                    <linearGradient id="openPocket" x2="0" y2="1"><stop stopColor="#8a1742" /><stop offset="1" stopColor="#6a0e30" /></linearGradient>
+                                    <linearGradient id="openLiner" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0.45" stopColor="#fff3ea" />
+                                        <stop offset="1" stopColor="#f3dccb" />
+                                    </linearGradient>
+                                </defs>
+                                <g className="back">
+                                    <path fill="#7d133a" d="M20 122C76 80 128 8 160 8s84 72 140 114z" />
+                                    <path fill="url(#openLiner)" stroke="#d3a25c" strokeWidth="1.5" d="M33 122C86 80 132 16 160 16s74 64 127 106z" />
+                                    <path fill="#4a0820" d="M20 120h280v110H20z" />
+                                </g>
+                                <g className="sheet">
+                                    <rect x="52" y="44" width="216" height="190" rx="14" fill="#fff" />
+                                    <text x="160" y="86" textAnchor="middle" fontSize="21" fontWeight="700" fill="#b3124a">{letter.greeting(doi.length > 12 ? `${doi.slice(0, 12)}…` : doi)}</text>
+                                    <path d="M92 108h136M108 124h104" stroke="#ffd9e8" strokeWidth="7" strokeLinecap="round" />
+                                </g>
+                                <path fill="#2e0312" opacity=".16" d="M20 116 160 214 300 116v114H20z" />
+                                <path fill="url(#openPocket)" d="M20 122 160 220 300 122v108H20z" />
+                            </svg>
+                        </div>
                     </article>
 
                     <article className="panel">
                         <h3 className="enter">{t.party[0]} <em>{t.party[1]}</em></h3>
                         <p className="enter">{t.partyText}</p>
                         <div className="party enter" aria-hidden="true">
-                            {Array.from({ length: 16 }, (_, i) => <i key={i} />)}
+                            {Array.from({ length: 10 }, (_, i) => <i key={i} />)}
+                            <Blooms count={12} />
                             <div className="calendar">
                                 <b>{formatDate({ month: 'long' })}</b>
                                 <strong>{now.getDate()}</strong>
@@ -343,6 +353,7 @@ const Landing = () => {
                 </section>
 
                 <section className="closing">
+                    <Meadow />
                     <h2 className="enter">{t.closing[0]} <span>{t.closing[1]}</span></h2>
                     <a className="btn enter" href="#nama">{t.closingButton}</a>
                     <div className="peek enter" aria-hidden="true">

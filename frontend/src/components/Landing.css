@@ -120,6 +120,7 @@
 /* ---------- Hero ---------- */
 
 .landing .hero {
+  --u: min(1vw, 19.2px); /* satuan bukit hati dan bunganya, berhenti membesar di layar 1920px */
   padding-block: clamp(2.5rem, 5vw, 4.25rem) 6.5rem;
   text-align: center;
   overflow: clip;
@@ -140,36 +141,33 @@
   line-height: 1.05;
 }
 
-.headline svg {
+.headline img {
   position: absolute;
-  width: 26px;
-  color: var(--pink);
-  top: 12%;
-  left: -84px;
-  rotate: -16deg;
+  width: 34px;
+  top: 8%;
+  left: -88px;
+  rotate: -28deg;
 }
 
-.headline svg:nth-of-type(2) {
-  width: 13px;
-  color: var(--pink-soft);
-  top: 42%;
-  left: -112px;
-  rotate: 12deg;
+.headline img:nth-of-type(2) {
+  width: 22px;
+  top: 41%;
+  left: -118px;
+  rotate: 30deg;
 }
 
-.headline svg:nth-of-type(3) {
+.headline img:nth-of-type(3) {
   left: auto;
-  right: -84px;
-  rotate: 16deg;
+  right: -88px;
+  rotate: 34deg;
 }
 
-.headline svg:nth-of-type(4) {
-  width: 13px;
-  color: var(--pink-soft);
-  top: 42%;
+.headline img:nth-of-type(4) {
+  width: 22px;
+  top: 41%;
   left: auto;
-  right: -112px;
-  rotate: -12deg;
+  right: -118px;
+  rotate: -70deg;
 }
 
 .lead {
@@ -316,15 +314,43 @@
 /* Hati raksasa di belakang HP. Hanya lengkung atasnya yang terlihat, sisanya menyatu dengan section berikutnya */
 .hero-heart {
   position: absolute;
-  bottom: 0;
+  top: calc(100% - 38.25 * var(--u));
   left: -10%;
   width: 120%;
   color: var(--blush);
-  transform: translateY(66%);
   z-index: 0;
 }
 
+/* Tumbuh dari balik bukit hati. Di layar sempit bukitnya lebih rendah dari HP samping (506px), jadi
+   bunganya dinaikkan sampai kepalanya muncul di atas HP itu */
+.hero > .garden {
+  position: absolute;
+  inset: auto 0 max(14 * var(--u), 6.5rem + 506px * var(--zoom, 1) - 28.5 * var(--u));
+  height: calc(46 * var(--u));
+  overflow: visible;
+}
+
+.landing .garden .flower {
+  bottom: 0;
+}
+
+.hero > .garden .flower { --height: 100%; }
+.hero > .garden .near-right { --left: 79%; }
+.hero > .garden :is(.far-left, .far-right) { --height: 114%; }
+.hero > .garden .far-right { --lean: 3deg; }
+
+/* Isi layar HP contoh dibuat sama dengan halaman suratnya */
+.phone .garden {
+  position: absolute;
+  z-index: -1;
+}
+
+.phone .garden .flower {
+  --height: 21%;
+}
+
 .phones {
+  zoom: var(--zoom, 1);
   position: relative;
   z-index: 1;
   display: flex;
@@ -389,9 +415,12 @@
 .phone-side {
   width: 244px;
   height: 506px;
-  padding: 3.5rem 1.3rem 1.5rem;
+  padding: 2.5rem 1.3rem 3.5rem;
   border: 0;
   border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 42%, #fff, transparent 200px),
+    linear-gradient(150deg, #fbd0e5, #f3b4e4 55%, #faa9c8);
   box-shadow: 0 34px 60px -22px rgba(140, 20, 90, 0.5);
   /* Miring 2D, bukan rotateY: elemen 3D digambar ulang di tiap bingkai scroll */
   transform: scaleX(0.81) skewY(-4deg);
@@ -404,15 +433,23 @@
 .screen-envelope {
   justify-content: center;
   gap: 0.6rem;
-  background:
-    radial-gradient(circle at 50% 42%, #fff, transparent 200px),
-    linear-gradient(150deg, #fbd0e5, #f3b4e4 55%, #faa9c8);
 }
 
-.screen-envelope img {
-  height: auto;
+/* Amplop dengan buket di belakangnya */
+.mail {
+  position: relative;
   margin-bottom: 1.4rem;
+}
+
+.mail > img {
+  display: block;
+  height: auto;
   filter: drop-shadow(0 18px 18px rgba(140, 20, 70, 0.3));
+}
+
+/* Ukuran buket di sini tidak ikut mengecil di layar pendek seperti di halaman surat */
+:is(.mail, .tucked) .bouquet {
+  top: 0;
 }
 
 .ask {
@@ -523,14 +560,14 @@
    yang bergerak dihitung ulang di tiap bingkai */
 .tucked {
   position: absolute;
-  top: 0;
+  top: 4.75rem;
   right: max(2.5rem, calc((100% - 1080px) / 2 + 3.5rem));
+  rotate: 7deg;
 }
 
-.tucked img {
+.tucked > img {
   display: block;
   height: auto;
-  rotate: 7deg;
   filter: drop-shadow(0 20px 20px rgba(140, 20, 70, 0.25));
 }
 
@@ -688,8 +725,22 @@
 }
 
 .open-envelope {
+  position: relative;
   width: min(100%, 370px);
   margin: auto auto calc(-1 * clamp(1.6rem, 3.4vw, 2.6rem));
+  padding-top: 5rem; /* tempat bunganya */
+}
+
+/* Pangkalnya di mulut amplop. Tinggi dan jaraknya mengikuti lebar amplop */
+.open-envelope .bouquet {
+  inset: auto 0 0;
+  aspect-ratio: 4;
+  margin-bottom: 34%;
+}
+
+.open-envelope svg {
+  display: block;
+  position: relative;
   overflow: visible;
 }
 
@@ -702,7 +753,7 @@
   display: grid;
   place-items: center;
   flex: 1;
-  min-height: 230px;
+  min-height: 300px;
 }
 
 .party .calendar {
@@ -710,7 +761,7 @@
   rotate: -5deg;
 }
 
-.party i {
+.party > i {
   position: absolute;
   width: 24px;
   height: 24px;
@@ -718,26 +769,36 @@
   left: calc(3% + var(--x) * 1%);
   top: calc(var(--y) * 1%);
   rotate: calc(var(--x) * 23deg);
+  z-index: -4; /* di belakang bunganya */
 }
 
-.party i:nth-child(3n) { background-image: url(../assets/flowers/petal-2.webp); }
-.party i:nth-child(3n + 1) { background-image: url(../assets/flowers/petal-3.webp); width: 19px; height: 19px; }
-.party i:nth-child(1) { --x: 2; --y: 14; }
-.party i:nth-child(2) { --x: 12; --y: 52; }
-.party i:nth-child(3) { --x: 8; --y: 84; }
-.party i:nth-child(4) { --x: 21; --y: 4; }
-.party i:nth-child(5) { --x: 19; --y: 30; }
-.party i:nth-child(6) { --x: 22; --y: 69; }
-.party i:nth-child(7) { --x: 1; --y: 40; }
-.party i:nth-child(8) { --x: 16; --y: 95; }
-.party i:nth-child(9) { --x: 76; --y: 8; }
-.party i:nth-child(10) { --x: 90; --y: 22; }
-.party i:nth-child(11) { --x: 80; --y: 44; }
-.party i:nth-child(12) { --x: 93; --y: 57; }
-.party i:nth-child(13) { --x: 78; --y: 76; }
-.party i:nth-child(14) { --x: 90; --y: 90; }
-.party i:nth-child(15) { --x: 86; --y: 2; }
-.party i:nth-child(16) { --x: 74; --y: 27; }
+.party > i:nth-child(3n) { background-image: url(../assets/flowers/petal-2.webp); }
+.party > i:nth-child(3n + 1) { background-image: url(../assets/flowers/petal-3.webp); width: 19px; height: 19px; }
+.party > i:nth-child(1) { --x: 2; --y: 14; }
+.party > i:nth-child(2) { --x: 11; --y: 38; }
+.party > i:nth-child(3) { --x: 7; --y: 84; }
+.party > i:nth-child(4) { --x: 13; --y: 4; }
+.party > i:nth-child(5) { --x: 1; --y: 60; }
+.party > i:nth-child(6) { --x: 84; --y: 8; }
+.party > i:nth-child(7) { --x: 91; --y: 28; }
+.party > i:nth-child(8) { --x: 85; --y: 52; }
+.party > i:nth-child(9) { --x: 92; --y: 70; }
+.party > i:nth-child(10) { --x: 83; --y: 92; }
+
+/* Bunga yang sama dengan perayaan di halaman surat, mengelilingi kalender */
+.party .blooms {
+  --bloom: 94px;
+  inset: 0;
+  width: 190px;
+  height: 160px;
+  margin: auto;
+  rotate: -5deg;
+}
+
+/* Gambarnya besar, jadi baru diunduh setelah pengunjung mulai menggulir */
+.landing:not(:has(.steps [data-seen])) .blooms {
+  display: none;
+}
 
 /* ---------- Discord ---------- */
 
@@ -940,6 +1001,13 @@
   box-shadow: 0 16px 30px -12px rgba(110, 5, 45, 0.7);
 }
 
+.meadow {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(170px, 27vw, 390px);
+  pointer-events: none;
+}
+
 /* Maskot mengintip dari balik awan footer */
 .peek {
   position: absolute;
@@ -1070,10 +1138,10 @@
 }
 
 /* .enter disembunyikan sampai terlihat di layar, lalu Landing.tsx memberinya data-seen dan urutan --i.
-   Yang sedang difokus keyboard selalu tampil. Amplop juga tampil, hanya suratnya yang menyusul */
+   Yang sedang difokus keyboard selalu tampil. Amplop juga tampil, surat dan bunganya yang menyusul */
 @media (prefers-reduced-motion: no-preference) {
   .enter:not([data-seen], :focus-within, .open-envelope),
-  .open-envelope:not([data-seen]) .sheet {
+  .open-envelope:not([data-seen]) :is(.sheet, .flower) {
     opacity: 0;
   }
 
@@ -1100,11 +1168,29 @@
   animation-duration: 0.6s, 0.1s;
 }
 
+/* Bunganya baru tumbuh atau mekar setelah wadahnya terlihat, dan tidak berayun supaya scroll tetap ringan */
+.enter:not([data-seen]) :is(.flower, .blooms i),
+.phones .phone .flower.grown,
+.landing .bouquet {
+  animation: none;
+}
+
+.hero > .garden .flower.grown {
+  animation-name: flowerGrow;
+}
+
+/* Yang buram cukup memudar masuk. Kalau keempatnya tumbuh bersamaan, bingkainya banyak terlewat tanpa akselerasi grafis */
+.hero > .garden :is(.far-left, .far-right).grown {
+  animation: fade 0.4s backwards;
+}
+
 /* Wadahnya diam, hanya isinya yang bergerak. Animasi di dalam animasi butuh gambar sementara tambahan tiap bingkai */
 .phones[data-seen],
 .chase[data-seen],
 .open-envelope[data-seen],
 .party[data-seen],
+.party[data-seen] > .blooms,
+.meadow[data-seen],
 .peek[data-seen] {
   animation: none;
 }
@@ -1128,7 +1214,8 @@
 
 /* Kelopak menyebar dari balik kalender */
 .party .calendar { --wait: 0.1s; }
-.party i { --wait: 0.28s; --from: calc((47 - var(--x)) * 3.5px) calc((50 - var(--y)) * 2px); }
+.party .blooms i { animation-delay: calc(var(--i) * 70ms + var(--delay) + 0.25s); }
+.party > i { --wait: 0.28s; --from: calc((47 - var(--x)) * 3.5px) calc((50 - var(--y)) * 2px); }
 
 .message:nth-child(1) { --wait: 0.1s; }
 .message:nth-child(2) { --wait: 0.35s; }
@@ -1140,7 +1227,8 @@
 /* ---------- Layar kecil ---------- */
 
 @media (max-width: 1020px) {
-  .headline svg {
+  .headline img,
+  .party > i {
     display: none;
   }
 }
@@ -1159,14 +1247,18 @@
   }
 
   .hero-heart {
+    top: calc(100% - 71.7 * var(--u));
     left: -35%;
     width: 170%;
-    transform: translateY(55%);
+  }
+
+  .hero {
+    --zoom: 0.86;
   }
 
   .phones {
     gap: 0;
-    zoom: 0.86;
+    margin-top: 5rem; /* kepala bunganya mulai di bawah tulisan yang panjang */
   }
 
   /* Sisi dalam tertutup HP tengah, jadi isinya digeser ke luar */
@@ -1195,6 +1287,12 @@
     margin-top: 2rem;
   }
 
+  /* Tempat kedua lili sudah diisi maskot */
+  .meadow .flower:nth-child(3),
+  .meadow .flower:nth-child(4) {
+    display: none;
+  }
+
   .footer {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
@@ -1210,25 +1308,25 @@
 
 /* Tiga HP berjajar selebar sekitar 640px, jadi diperkecil sampai semuanya muat di layar */
 @media (max-width: 559px) {
-  .phones {
-    zoom: 0.64;
+  .hero {
+    --zoom: 0.64;
   }
 }
 
 @media (max-width: 419px) {
-  .phones {
-    zoom: 0.57;
+  .hero {
+    --zoom: 0.57;
   }
 }
 
 @media (max-width: 374px) {
-  .phones {
-    zoom: 0.55;
+  .hero {
+    --zoom: 0.55;
   }
 }
 
 @media (max-width: 354px) {
-  .phones {
-    zoom: 0.48;
+  .hero {
+    --zoom: 0.48;
   }
 }
